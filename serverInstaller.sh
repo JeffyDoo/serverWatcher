@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 
-printf "====SERVER WATCHER INSTALLER====\n\n"
+chmod +x server.sh
+chmod +x serverBot.py
+
+printf "====SERVER WATCHER: SERVER INSTALLER====\n\n"
 
 name="server-info.txt"
 result=$(locate -i -b "$name*" 2>/dev/null | sed -n 1p)
@@ -23,9 +26,6 @@ if [[ -z "$result" ]]; then
 	fi
 fi
 
-read -rp "Server username: " SERVER_USER
-read -rp "Server IP: " SERVER_IP
-read -rp "Server-Watcher folder path on server (e.g. /home/user/Server-Watcher): " SERVER_DIR
 read -rp "Use Discord mode? (y/n) " useDiscordMode
 read -rp "Alert on low battery? (y/n) " shouldAlertForBat
 read -rp "Alert on high CPU temp? (y/n) " shouldAlertForCpuTemp
@@ -90,10 +90,7 @@ else
 	DISCORD_MODE="false"
 fi
 
-printf 'SERVER_IP="%s"\n' "$SERVER_IP" > "$result"
-printf 'SERVER_USER="%s"\n' "$SERVER_USER" >> "$result"
-printf 'SERVER_DIR="%s"\n' "$SERVER_DIR" >> "$result"
-printf 'BATTERY_THRESH="%s"\n' "$BATTERY_THRESH" >> "$result"
+printf 'BATTERY_THRESH="%s"\n' "$BATTERY_THRESH" > "$result"
 printf 'CPU_THRESH="%s"\n' "$CPU_THRESH" >> "$result"
 printf 'TEMP_UNIT="%s"\n' "$TEMP_UNIT" >> "$result"
 printf 'TRACK_LID="%s"\n' "$TRACK_LID" >> "$result"
@@ -102,5 +99,3 @@ printf 'TRACK_WIFI="%s"\n' "$TRACK_WIFI" >> "$result"
 printf 'DISCORD_MODE="%s"\n' "$DISCORD_MODE" >> "$result"
 printf 'BOT_TOKEN="%s"\n' "$BOT_TOKEN" >> "$result"
 printf 'USER_ID="%s"\n' "$USER_ID" >> "$result"
-
-chmod +x server.sh

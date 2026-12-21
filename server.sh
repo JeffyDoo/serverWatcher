@@ -25,7 +25,7 @@ getServerInfo() {
 			getServerInfo
 			return
 		else
-			printf "Run installer.sh first.\n"
+			printf "Run serverInstaller.sh first.\n"
 			exit 1
 		fi
 	fi

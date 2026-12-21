@@ -16,33 +16,21 @@ fi
 getServerInfo() {
 	local name="server-info.txt"
 	local result
-
 	result=$(locate -e -i -b "$name" 2>/dev/null | sed -n 1p)
 
 	if [[ -z "$result" ]]; then
-		read -rp "Could not find server-info.txt, would you like to update your database? (y/n) " varUpdatedb
-		printf "\n"
-		varUpdatedb="${varUpdatedb,,}"
-
-		if [[ "$varUpdatedb" == "y" ]]; then
-			printf "\nPlease do not move your server info file for quickest results\n"
-			printf "This might take a minute\n"
+		read -rp "Could not find $name. Update database? (y/n) " varUpdatedb
+		if [[ "${varUpdatedb,,}" == "y" ]]; then
 			sudo updatedb
 			getServerInfo
 			return
 		else
-			printf "\nIf you are sure the file is not on your computer, please run installer.sh\n"
-			printf "If you believe the file was simply moved, please choose y\n"
-			sleep 1
+			printf "Run installer.sh first.\n"
 			exit 1
 		fi
 	fi
 
-	if [[ -n "$result" ]]; then
-		source "$result"
-	else
-		printf "\n*****Error*****\n"
-	fi
+	source "$result"
 }
 
 getServerInfo
@@ -111,7 +99,7 @@ while true; do
 	if [[ "$TRACK_LID" == "true" ]]; then
 		lidState=$(awk '{print $2}' /proc/acpi/button/lid/*/state 2>/dev/null | head -n 1)
 		if [[ "$lidState" != "$lastLid" ]]; then
-			printf "Lid has changed from %s to %s\n" "$lastLid" "$lidState" >&2
+			printf "Lid changed: %s -> %s\n" "$lastLid" "$lidState" >&2
 			if [[ "$DISCORD_MODE" == "true" ]]; then
 				echo "lidChanged"
 			else
@@ -120,10 +108,11 @@ while true; do
 			lastLid="$lidState"
 		fi
 	fi
+
 	if [[ "$TRACK_BRIGHTNESS" == "true" ]]; then
 		curBright=$(cat /sys/class/backlight/*/brightness 2>/dev/null | head -n 1)
 		if [[ "$curBright" != "$lastBright" ]]; then
-			printf "Brightness has changed from %s to %s\n" "$lastBright" "$curBright" >&2
+			printf "Brightness changed: %s -> %s\n" "$lastBright" "$curBright" >&2
 			if [[ "$DISCORD_MODE" == "true" ]]; then
 				echo "brightChanged"
 			else
@@ -132,10 +121,11 @@ while true; do
 			lastBright="$curBright"
 		fi
 	fi
+
 	if [[ "$TRACK_WIFI" == "true" ]]; then
 		curWifi=$(nmcli -t -f ACTIVE,SSID dev wifi 2>/dev/null | grep '^yes:' | cut -d: -f2)
 		if [[ "$curWifi" != "$lastWifi" ]]; then
-			printf "A new wifi connection has occurred: %s\n" "$curWifi" >&2
+			printf "New Wi-Fi: %s\n" "$curWifi" >&2
 			if [[ "$DISCORD_MODE" == "true" ]]; then
 				echo "newWifi"
 			else
@@ -144,5 +134,6 @@ while true; do
 			lastWifi="$curWifi"
 		fi
 	fi
+
 	sleep 5
 done

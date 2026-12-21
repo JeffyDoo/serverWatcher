@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
 
-infoFile="./server-info.txt"
-[[ ! -f "$infoFile" ]] && infoFile=$(locate -e -i -b "server-info.txt" 2>/dev/null | sed -n 1p)
+infoFile=$(locate -e -i -b "server-info.txt" 2>/dev/null | sed -n 1p)
 if [[ -z "$infoFile" ]]; then
-	printf "Could not find server-info.txt. Copy it to your laptop or run installer.sh.\n"
+	printf "Could not find server-info.txt. Copy it to your laptop and run sudo updatedb.\n"
 	exit 1
 fi
 source "$infoFile"

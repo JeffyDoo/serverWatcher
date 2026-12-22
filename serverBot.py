@@ -27,6 +27,19 @@ async def check_alerts():
             await user.send("**Brightness Changed:** Your server's brightness level changed.")
         elif msg == "newWifi":
             await user.send("**Wi-Fi Changed:** Connected to a new network.")
+        elif msg == "highRam":
+            await user.send("**High RAM Usage** High RAM usages has been detected on you server.")
+        elif msg == "lowDisk": 
+            await user.send("**Low Disk Space** Your server is running out of disk space")
+        elif msg == "powerLost":
+            await user.send("**Power Lost** Your server has lost power")
+        elif msg == "powerGained":
+            await user.send("**Charging** Your server has begin to charge")
+        elif msg == "usbInserted":
+            await user.send("**USB Inserted** A USB device has been connected to your server")
+        elif msg == "usbRemoved":
+            await user.send("**USB Removed** A USB device has been removed from your server")
+
 
 @bot.event
 async def on_ready():
@@ -44,5 +57,21 @@ async def lowercpu(ctx):
     if ctx.author.id == OWNER_ID:
         subprocess.run(["./server.sh", "lowerCpu"])
         await ctx.send("CPU governor set to powersave.")
+@bot.command()
+async def status(ctx):
+    if ctx.author.id == OWNER_ID:
+        out = subprocess.check_output(["./server.sh", "status"], text=True)
+        await ctx.send(f"**Server Status:** {out.strip()}")
+
 
 bot.run(os.environ["BOT_TOKEN"])
+
+
+
+
+
+
+
+
+
+

@@ -33,12 +33,22 @@ read -rp "Alert on lid open/close? (y/n) " shouldAlertForCloseLid
 read -rp "Alert on brightness change? (y/n) " shouldAlertForBrightness
 read -rp "Alert on new Wi-Fi connection? (y/n) " shouldAlertForNewWifiConnection
 
+
+read -rp "Alert on high RAM usage? (y/n) " shouldAlertForHighRAM
+read -rp "Alert on low disk space? (y/n) " shouldAlertForLowDiskSpace
+read -rp "Alert when your server starts or stops charging? (y/n) " shouldAlertOnPowerChange
+read -rp "Alert when a usb device is removed/inserted into your server? (y/n) " shouldAlertOnUsbChange
+
 useDiscordMode="${useDiscordMode,,}"
 shouldAlertForBat="${shouldAlertForBat,,}"
 shouldAlertForCpuTemp="${shouldAlertForCpuTemp,,}"
 shouldAlertForCloseLid="${shouldAlertForCloseLid,,}"
 shouldAlertForBrightness="${shouldAlertForBrightness,,}"
 shouldAlertForNewWifiConnection="${shouldAlertForNewWifiConnection,,}"
+shouldAlertForHighRAM="${shouldAlertForHighRAM,,}"
+shouldAlertForLowDiskSpace="${shouldAlertForLowDiskSpace,,}"
+shouldAlertOnPowerChange="${shouldAlertOnPowerChange,,}"
+shouldAlertOnUsbChange="${shouldAlertOnUsbChange,,}"
 
 if [[ "$shouldAlertForBat" == "y" ]]; then
 	read -rp "Alert below what battery percent (raw integer, e.g. 70): " BATTERY_THRESH
@@ -54,10 +64,49 @@ else
 	CPU_THRESH="false"
 fi
 
-[[ "$shouldAlertForCloseLid" == "y" ]] && TRACK_LID="true" || TRACK_LID="false"
-[[ "$shouldAlertForBrightness" == "y" ]] && TRACK_BRIGHTNESS="true" || TRACK_BRIGHTNESS="false"
-[[ "$shouldAlertForNewWifiConnection" == "y" ]] && TRACK_WIFI="true" || TRACK_WIFI="false"
+if [[ "$shouldAlertForCloseLid" == "y" ]]; then
+	TRACK_LID="true"
+else
+	TRACK_LID="false"
+fi
 
+if [[ "$shouldAlertForBrightness" == "y" ]]; then
+	TRACK_BRIGHTNESS="true"
+else
+	TRACK_BRIGHTNESS="false"
+fi
+
+if [[ "$shouldAlertForNewWifiConnection" == "y" ]]; then
+	TRACK_WIFI="true"
+else
+	TRACK_WIFI="false"
+fi
+if [[ "$shouldAlertForHighRAM" == "y" ]]; then
+	read -rp "Alert above what value (raw integer, e.g. 70): " RAM_THRESH
+else
+	RAM_THRESH="false"
+fi
+
+if [[ "$shouldAlertForLowDiskSpace" == "y" ]]; then
+	read -rp "Alert below what value (raw integer, e.g. 70): " DISK_THRESH
+else
+	DISK_THRESH="false"
+fi
+
+if [[ "$shouldAlertOnPowerChange" == "y" ]]; then
+	TRACK_POWER="true"
+else
+	TRACK_POWER="false"
+fi
+
+if [[ "$shouldAlertOnUsbChange" == "y" ]]; then
+	TRACK_USB="true"
+else
+	TRACK_USB="false"
+fi
+
+	
+	
 if [[ "$useDiscordMode" == "y" ]]; then
 	DISCORD_MODE="true"
 	read -rp "Discord bot token: " BOT_TOKEN
@@ -99,3 +148,7 @@ printf 'TRACK_WIFI="%s"\n' "$TRACK_WIFI" >> "$result"
 printf 'DISCORD_MODE="%s"\n' "$DISCORD_MODE" >> "$result"
 printf 'BOT_TOKEN="%s"\n' "$BOT_TOKEN" >> "$result"
 printf 'USER_ID="%s"\n' "$USER_ID" >> "$result"
+printf 'RAM_THRESH="%s"\n' "$RAM_THRESH" >> "$result"
+printf 'DISK_THRESH="%s"\n' "$DISK_THRESH" >> "$result"
+printf 'TRACK_POWER="%s"\n' "$TRACK_POWER" >> "$result"
+printf 'TRACK_USB="%s"\n' "$TRACK_USB" >> "$result"

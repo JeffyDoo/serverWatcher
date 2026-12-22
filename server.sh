@@ -12,14 +12,20 @@ elif [[ "$1" == "lowerCpu" ]]; then
 	echo "powersave" | sudo tee /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor >/dev/null 2>&1
 	exit 0
 elif [[ "$1" == "status" ]]; then
+	infoFile=$(locate -e -i -b "server-info.txt" 2>/dev/null | sed -n 1p)
+	[[ -n "$infoFile" ]] && source "$infoFile"
 	bat=$(cat /sys/class/power_supply/BAT*/capacity 2>/dev/null | head -n 1)
 	ac=$(cat /sys/class/power_supply/A*/online 2>/dev/null | head -n 1)
 	rawTemp=$(cat /sys/class/thermal/thermal_zone0/temp 2>/dev/null)
-	tempC=$(( ${rawTemp:-0} / 1000 ))
+	if [[ "$TEMP_UNIT" == "f" ]]; then
+		temp="$(( (${rawTemp:-0} * 9 / 5000) + 32 ))F"
+	else
+		temp="$(( ${rawTemp:-0} / 1000 ))C"
+	fi
 	ramPct=$(awk '/MemTotal/ {t=$2} /MemAvailable/ {a=$2} END {printf "%d", (t-a)*100/t}' /proc/meminfo 2>/dev/null)
 	diskPct=$(df -P / | awk 'NR==2 {print $5}')
 	up=$(uptime -p)
-	printf "Battery: %s%% (AC: %s) | Temp: %sC | RAM: %s%% | Disk: %s | %s\n" "${bat:-N/A}" "${ac:-N/A}" "$tempC" "${ramPct:-N/A}" "${diskPct:-N/A}" "$up"
+	printf "Battery: %s%% (AC: %s) | Temp: %s | RAM: %s%% | Disk: %s | %s\n" "${bat:-N/A}" "${ac:-N/A}" "$temp" "${ramPct:-N/A}" "${diskPct:-N/A}" "$up"
 	exit 0
 elif [[ "$1" == "ignore" ]]; then
 	exit 0

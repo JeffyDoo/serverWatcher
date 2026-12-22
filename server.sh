@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+
 if [[ "$1" == "lowerBat" ]]; then
 	for bDir in /sys/class/backlight/*; do
 		[[ -f "$bDir/max_brightness" ]] && maxB=$(cat "$bDir/max_brightness") && echo $(( maxB / 10 )) | sudo tee "$bDir/brightness" >/dev/null 2>&1
@@ -47,7 +49,7 @@ getServerInfo
 
 if [[ "$DISCORD_MODE" == "true" && "$1" != "bot-child" ]]; then
 	export BOT_TOKEN USER_ID
-	"$0" bot-child | ./.venv/bin/python3 serverBot.py
+	"$0" bot-child | "$SCRIPT_DIR/.venv/bin/python3" "$SCRIPT_DIR/serverBot.py"
 	exit 0
 fi
 
@@ -143,6 +145,7 @@ while true; do
 			lastWifi="$curWifi"
 		fi
 	fi
+
 	if [[ "$RAM_THRESH" != "false" ]]; then
 		curRAM=$(awk '/MemTotal/ {t=$2} /MemAvailable/ {a=$2} END {printf "%d", (t-a)*100/t}' /proc/meminfo 2>/dev/null)
 		if [[ -n "$curRAM" ]]; then
@@ -158,6 +161,7 @@ while true; do
 			fi
 		fi
 	fi
+
 	if [[ "$DISK_THRESH" != "false" ]]; then
 		freeDisk=$(df -P / | awk 'NR==2 {gsub("%",""); print 100 - $5}')
 		if [[ -n "$freeDisk" ]]; then
@@ -173,37 +177,40 @@ while true; do
 			fi
 		fi
 	fi
+
 	if [[ "$TRACK_POWER" == "true" ]]; then
 		curPower=$(cat /sys/class/power_supply/A*/online 2>/dev/null | head -n 1)
 		if [[ "$curPower" != "$lastPower" && "$curPower" == "0" ]]; then
-			printf "Your server has lost power" >&2
+			printf "Your server has lost power\n" >&2
 			echo "Your server has lost power" >> /tmp/server_alerts.log
 			if [[ "$DISCORD_MODE" == "true" ]]; then
 				echo "powerLost"
 			fi
 			lastPower="$curPower"
 		elif [[ "$curPower" != "$lastPower" && "$curPower" == "1" ]]; then
-			printf "Your server has begin charging" >&2
-			echo "Your server has begin charging" >> /tmp/server_alerts.log
+			printf "Your server has begun charging\n" >&2
+			echo "Your server has begun charging" >> /tmp/server_alerts.log
 			if [[ "$DISCORD_MODE" == "true" ]]; then
 				echo "powerGained"
 			fi
 			lastPower="$curPower"
 		fi
 	fi
+
 	if [[ "$TRACK_USB" == "true" ]]; then
 		curUsb=$(lsusb 2>/dev/null | wc -l)
 		if (( curUsb < lastUsb )); then
-			printf "A usb device has been removed from your server\n" >&2
-			echo "A usb device has been removed from your server" >> /tmp/server_alerts.log
+			printf "A USB device has been removed from your server\n" >&2
+			echo "A USB device has been removed from your server" >> /tmp/server_alerts.log
 			[[ "$DISCORD_MODE" == "true" ]] && echo "usbRemoved"
 			lastUsb="$curUsb"
 		elif (( curUsb > lastUsb )); then
-			printf "A usb device has been inserted into your server\n" >&2
-			echo "A usb device has been inserted into your server" >> /tmp/server_alerts.log
+			printf "A USB device has been inserted into your server\n" >&2
+			echo "A USB device has been inserted into your server" >> /tmp/server_alerts.log
 			[[ "$DISCORD_MODE" == "true" ]] && echo "usbInserted"
 			lastUsb="$curUsb"
 		fi
 	fi
+
 	sleep 5
 done

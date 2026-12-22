@@ -10,36 +10,32 @@ intents.message_content = True
 bot = commands.Bot(command_prefix="!", intents=intents)
 
 OWNER_ID = int(os.environ["USER_ID"])
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+SERVER_SH = os.path.join(SCRIPT_DIR, "server.sh")
+
+ALERTS = {
+    "batOver": ("Low Battery", "Battery dropped below your limit. Reply `!lowerbat` to turn on power saver.", discord.Color.orange()),
+    "tempOver": ("High CPU Temp", "CPU temp passed your limit. Reply `!lowercpu` to cool it down.", discord.Color.red()),
+    "lidChanged": ("Lid Moved", "The server lid was opened or closed.", discord.Color.blurple()),
+    "brightChanged": ("Brightness Changed", "Screen brightness just changed.", discord.Color.blurple()),
+    "newWifi": ("Wi-Fi Changed", "Connected to a different Wi-Fi network.", discord.Color.blurple()),
+    "highRam": ("High RAM Usage", "RAM usage passed your limit.", discord.Color.red()),
+    "lowDisk": ("Low Disk Space", "Free disk space dropped below your limit.", discord.Color.red()),
+    "powerLost": ("Unplugged", "Server lost AC power and is running on battery.", discord.Color.orange()),
+    "powerGained": ("Charging", "Server is plugged in and charging.", discord.Color.green()),
+    "usbInserted": ("USB Plugged In", "A USB device was connected to the server.", discord.Color.blurple()),
+    "usbRemoved": ("USB Unplugged", "A USB device was removed from the server.", discord.Color.blurple()),
+}
 
 @tasks.loop(seconds=2)
 async def check_alerts():
     if select.select([sys.stdin], [], [], 0)[0]:
         msg = sys.stdin.readline().strip()
-        user = await bot.fetch_user(OWNER_ID)
-
-        if msg == "batOver":
-            await user.send("**Low Battery!** Reply `!lowerbat` to enable power saver.")
-        elif msg == "tempOver":
-            await user.send("**High CPU Temp!** Reply `!lowercpu` to cool down the CPU.")
-        elif msg == "lidChanged":
-            await user.send("**Lid Status Changed:** Your server's lid was opened or closed.")
-        elif msg == "brightChanged":
-            await user.send("**Brightness Changed:** Your server's brightness level changed.")
-        elif msg == "newWifi":
-            await user.send("**Wi-Fi Changed:** Connected to a new network.")
-        elif msg == "highRam":
-            await user.send("**High RAM Usage** High RAM usages has been detected on you server.")
-        elif msg == "lowDisk": 
-            await user.send("**Low Disk Space** Your server is running out of disk space")
-        elif msg == "powerLost":
-            await user.send("**Power Lost** Your server has lost power")
-        elif msg == "powerGained":
-            await user.send("**Charging** Your server has begin to charge")
-        elif msg == "usbInserted":
-            await user.send("**USB Inserted** A USB device has been connected to your server")
-        elif msg == "usbRemoved":
-            await user.send("**USB Removed** A USB device has been removed from your server")
-
+        if msg in ALERTS:
+            title, desc, color = ALERTS[msg]
+            user = await bot.fetch_user(OWNER_ID)
+            embed = discord.Embed(title=title, description=desc, color=color)
+            await user.send(embed=embed)
 
 @bot.event
 async def on_ready():
@@ -49,29 +45,20 @@ async def on_ready():
 @bot.command()
 async def lowerbat(ctx):
     if ctx.author.id == OWNER_ID:
-        subprocess.run(["./server.sh", "lowerBat"])
-        await ctx.send("Power saver enabled (dimmed screen and CPU set to powersave).")
+        subprocess.run([SERVER_SH, "lowerBat"])
+        await ctx.send("Power saver on (screen dimmed to 10% and CPU set to powersave).")
 
 @bot.command()
 async def lowercpu(ctx):
     if ctx.author.id == OWNER_ID:
-        subprocess.run(["./server.sh", "lowerCpu"])
+        subprocess.run([SERVER_SH, "lowerCpu"])
         await ctx.send("CPU governor set to powersave.")
+
 @bot.command()
 async def status(ctx):
     if ctx.author.id == OWNER_ID:
-        out = subprocess.check_output(["./server.sh", "status"], text=True)
-        await ctx.send(f"**Server Status:** {out.strip()}")
-
+        out = subprocess.check_output([SERVER_SH, "status"], text=True)
+        embed = discord.Embed(title="Server Status", description=out.strip(), color=discord.Color.green())
+        await ctx.send(embed=embed)
 
 bot.run(os.environ["BOT_TOKEN"])
-
-
-
-
-
-
-
-
-
-

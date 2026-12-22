@@ -15,6 +15,15 @@ if ! command -v locate >/dev/null 2>&1; then
 			sudo dnf install -y -q plocate
 		elif [[ "$distro" == "arch" || "$distro" == "manjaro" || "$distro" == "endeavouros" || "$distro" == "garuda" || "$distro" == "cachyos" ]]; then
 			sudo pacman -Sy --noconfirm --needed plocate
+		elif [[ "$distro" == "opensuse-tumbleweed" || "$distro" == "opensuse-leap" || "$distro" == "sles" ]]; then
+			sudo zypper install -y -q plocate
+		elif [[ "$distro" == "alpine" ]]; then
+			sudo apk add --no-cache plocate
+		elif [[ "$distro" == "void" ]]; then
+			sudo xbps-install -Sy plocate
+		else
+			printf "Please install plocate manually.\n"
+			exit 1
 		fi
 	fi
 fi
